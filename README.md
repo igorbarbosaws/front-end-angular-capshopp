@@ -1,125 +1,126 @@
-# CapShopp: front-end Angular
+# CapShopp
 
-SPA em Angular (componentes standalone, signals e RxJS) baseada no **PDF "Resumo Estilizado do Projeto, Revisão 3.0"** e no protótipo HTML aprovado.
-Hoje roda com **dados simulados no navegador**. Quando o back-end Spring Boot estiver pronto, troque uma flag e o mesmo código passa a chamar a API.
+**Várias lojas. Um só carrinho.**
 
-## Como rodar
+Marketplace multi-lojas em que o cliente navega pelos produtos de todas as lojas, monta um único carrinho e compra de uma vez. Cada loja recebe o seu próprio pedido.
 
-Use o Angular CLI atual (Node.js compatível com a versão do CLI).
+**Acesse a aplicação:** https://capshopp.netlify.app/login
 
-1. **Crie o projeto** (se ainda não criou; se já criou, pule este passo):
+## Perfis
 
-   ```powershell
-   ng new frontend-capshopp --routing --style=scss
-   cd frontend-capshopp
-   ```
+| Perfil | O que faz | Telas |
+|---|---|---|
+| Cliente | Busca produtos, compra, acompanha e cancela pedidos | Catálogo, detalhe do produto, carrinho, meus pedidos |
+| Lojista | Cadastra e gerencia os produtos da loja e atende os pedidos | Meus produtos, formulário de produto, pedidos da loja |
+| Administrador | Acompanha o sistema (não acessa pedidos) | Dashboard, lojas, clientes |
 
-2. **Apague os arquivos gerados** dentro de `src/app/` (todos: `app.ts`, `app.html`, `app.css`/`app.scss`, `app.spec.ts`, `app.component.*`, `app.config.ts`, `app.routes.ts`) e o `src/styles.scss`, `src/index.html` e `src/main.ts` gerados.
+## Contas para teste
 
-3. **Copie a pasta `src/` deste pacote por cima** da pasta `src/` do projeto.
-
-4. **Execute:**
-
-   ```powershell
-   ng serve -o
-   ```
-
-   Abre em `http://localhost:4200`, com dados simulados.
-
-> Este pacote foi escrito sem acesso a um ambiente Angular para compilar. Se `ng serve` mostrar algum erro, copie a mensagem completa: costuma ser um ajuste pequeno de versão.
-
-## Contas de demonstração (PDF, seção 02)
-
-Para testar o sistema **no modo simulado** (`useMock: true`). Elas **não aparecem na tela de login**: digite o e-mail e a senha. Com o back-end ligado, valem as contas do `data.sql` dele (veja `docs/INTEGRACAO-BACKEND.md`).
-
-Senha de todas: `123456`.
+Senha de todas: `123456`. Digite e-mail e senha na tela de login.
 
 | Perfil | Nome | E-mail |
 |---|---|---|
-| ADMIN | Renata Figueiredo | renata.figueiredo@teste.com |
-| LOJISTA | TechNova Eletrônicos | technova@teste.com |
-| LOJISTA | Arena Gamer | arenagamer@teste.com |
-| CLIENTE | Ana Beatriz Souza | ana.souza@teste.com |
-| CLIENTE | Carlos Eduardo Lima | carlos.lima@teste.com |
+| Administrador | Renata Figueiredo | renata.figueiredo@teste.com |
+| Lojista | TechNova Eletrônicos | technova@teste.com |
+| Lojista | Arena Gamer | arenagamer@teste.com |
+| Cliente | Ana Beatriz Souza | ana.souza@teste.com |
+| Cliente | Carlos Eduardo Lima | carlos.lima@teste.com |
 
-Produtos de exemplo: a TechNova vende o smartphone e o notebook; a Arena Gamer vende o headset e o teclado (este sem estoque, para testar o bloqueio).
+A TechNova vende o smartphone e o notebook. A Arena Gamer vende o headset e o teclado, este sem estoque de propósito, para mostrar o bloqueio de compra. No Dashboard do administrador, o botão **Restaurar dados iniciais** volta a base de demonstração ao estado de partida.
 
-Para voltar aos dados iniciais, entre como ADMIN: o botão *Restaurar dados iniciais* fica no Dashboard (só com dados simulados).
+## Regras de negócio
 
-Os nomes ficam em `src/app/core/mock/mock-database.ts` (dados simulados). No back-end real, entram por INSERT SQL.
+- A busca do catálogo é só por nome.
+- Produto com estoque zero aparece no catálogo, mas não pode ser comprado.
+- A compra com itens de várias lojas gera **um pedido por loja**.
+- Se faltar estoque em qualquer item, a compra inteira falha, sem compra parcial.
+- O estoque é descontado uma vez, na compra; cancelar o pedido devolve o estoque uma vez.
+- Só pedidos **PENDENTES** podem ser concluídos (pelo lojista) ou cancelados (pelo cliente ou pelo lojista dono do pedido).
+- O preço do item fica gravado no pedido e não muda se o produto for reajustado depois.
+- Produto que já está em algum pedido não é excluído, só desativado.
+- Imagem do produto: JPG, PNG ou WebP, até 2 MB.
+- O carrinho é individual e fica guardado no navegador, mesmo após o logout.
 
-Não há cadastro público de usuários, nem telas de cadastro ou edição de usuário.
+## Tecnologias
+
+- **Front-end:** Angular 22 (componentes standalone, signals, RxJS), TypeScript e SCSS, com rotas carregadas sob demanda e guards por perfil.
+- **Back-end:** API REST em Spring Boot (repositório `EdsonAguiar888/backend-capshopp`), com documentação Swagger.
+- **Deploy do front-end:** Netlify.
+
+## Como rodar localmente
+
+Requisitos: Node.js 22 ou superior.
+
+```bash
+npm install
+npm start
+```
+
+Abre em `http://localhost:4200`. Para gerar a versão de produção:
+
+```bash
+npm run build   # saída em dist/front-end-angular-capshopp/browser
+```
 
 ## Estrutura
 
 ```
 src/app/
-├── app.component.ts      raiz: router-outlet + avisos + janela de confirmação
-├── app.config.ts         providers; escolhe MOCK ou HTTP (única decisão)
-├── app.routes.ts         rotas por perfil, com lazy loading
+├── app.component.ts      raiz: router-outlet, avisos e janela de confirmação
+├── app.config.ts         providers; escolhe a fonte de dados (simulada ou API)
+├── app.routes.ts         rotas por perfil, com carregamento sob demanda
 ├── core/
-│   ├── models.ts         tipos do domínio (CONTRATO com o back-end)
+│   ├── models.ts         tipos do domínio
 │   ├── config.ts         APP_CONFIG { useMock, apiBaseUrl }
 │   ├── guards.ts         authGuard, loginGuard, perfilGuard, inicioGuard
-│   ├── api/apis.ts       classes abstratas: AuthApi, ProdutoApi, PedidoApi, AdminApi
-│   ├── mock/             dados simulados (localStorage) com as regras do PDF
-│   ├── http/             back-end: api-urls, dto, mappers, http-*.api.ts e interceptores
+│   ├── api/apis.ts       contratos abstratos: AuthApi, ProdutoApi, PedidoApi, AdminApi
+│   ├── mock/             base de demonstração (localStorage) com as regras de negócio
+│   ├── http/             acesso à API: endereços, DTOs, conversores, interceptores
 │   ├── services/         AuthService, CartService, ToastService, ConfirmService, BuscaService
-│   └── util/product-art.ts   ilustração padrão quando o produto não tem imagem
-├── shared/               ProdutoCard, ProdutoImagem, StatusChip, Estoque, ToastHost, ConfirmHost
+│   └── util/             ilustração padrão para produtos sem imagem
+├── shared/               cartão de produto, imagem, status, estoque, avisos e confirmação
 └── features/
     ├── login/            login
-    ├── shell/            cabeçalho + navegação por perfil + rodapé (a "casca" da SPA)
-    ├── catalogo/         catálogo (busca por nome) e detalhe do produto
-    ├── carrinho/         carrinho individual e confirmação da compra
-    ├── pedidos/          lista e detalhe (serve cliente e lojista, pelo data.modo da rota)
-    ├── lojista/          meus produtos (CRUD) e formulário com upload
+    ├── shell/            cabeçalho, menu por perfil e rodapé
+    ├── catalogo/         catálogo e detalhe do produto
+    ├── carrinho/         carrinho e confirmação da compra
+    ├── pedidos/          lista e detalhe (cliente e lojista)
+    ├── lojista/          meus produtos e formulário com upload de imagem
     └── admin/            dashboard, lojas e clientes
 ```
 
-### Mapa protótipo HTML para Angular
+As telas dependem apenas dos contratos de `core/api/apis.ts`. A flag `useMock` em `src/app/core/config.ts` define se eles são atendidos pela base de demonstração (`core/mock`) ou pela API Spring Boot (`core/http`), sem alterar telas, rotas ou serviços.
 
-| Protótipo | Angular |
+## Integração com a API
+
+Com `useMock: false`, o front chama a API em `apiBaseUrl` (padrão `/api`). No desenvolvimento, o `proxy.conf.json` encaminha `/api` para `http://localhost:8080`:
+
+```bash
+npm start -- --proxy-config proxy.conf.json
+```
+
+| Ação | Chamada |
 |---|---|
-| Tela de login | `LoginComponent` |
-| Cabeçalho + abas + rodapé | `ShellComponent` |
-| Catálogo / cartão de produto | `CatalogoComponent` / `ProdutoCardComponent` |
-| Página do produto | `ProdutoDetalheComponent` |
-| Carrinho e resumo | `CarrinhoComponent` |
-| Meus pedidos / Pedidos da loja / detalhe | `PedidosComponent` / `PedidoDetalheComponent` |
-| Meus produtos e formulário | `MeusProdutosComponent` / `ProdutoFormComponent` |
-| Dashboard, lojas, clientes | `admin.pages.ts` |
-| Modal de confirmação / avisos | `ConfirmService` + `ConfirmHostComponent` / `ToastService` + `ToastHostComponent` |
+| Entrar | `POST /api/auth/login` |
+| Catálogo e busca por nome | `GET /api/catalogo?nome=` |
+| Detalhe do produto | `GET /api/produtos/{id}` |
+| Produtos da loja | `GET /api/produtos?lojistaId=` |
+| Criar e editar produto | `POST /api/produtos` · `PUT /api/produtos/{id}` |
+| Desativar e excluir produto | `PATCH /api/produtos/{id}/desativar` · `DELETE /api/produtos/{id}` |
+| Confirmar compra | `POST /api/compras` |
+| Listar e detalhar pedidos | `GET /api/pedidos?clienteId=` ou `?lojistaId=` · `GET /api/pedidos/{id}` |
+| Concluir e cancelar pedido | `PATCH /api/pedidos/{id}/concluir` · `PATCH /api/pedidos/{id}/cancelar` |
+| Dashboard, lojas e clientes | `GET /api/admin/dashboard` |
 
-## Ligar ao back-end
+Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. Erros da API são exibidos ao usuário com a mensagem devolvida pelo servidor (por exemplo, estoque insuficiente).
 
-Passo a passo e tabela de ajustes em **`docs/INTEGRACAO-BACKEND.md`**. Em resumo:
+## Deploy
 
-1. Suba o back-end (porta 8080).
-2. Em `src/app/core/config.ts`, troque `useMock: false`.
-3. Rode `ng serve --proxy-config proxy.conf.json -o`. O proxy encaminha `/api` ao Spring Boot, sem CORS.
+O `netlify.toml` define o build (`npm run build`), a pasta publicada (`dist/front-end-angular-capshopp/browser`) e o redirecionamento de qualquer rota para `index.html`, necessário para as rotas do Angular funcionarem ao atualizar a página.
 
-Os caminhos ficam em `core/http/api-urls.ts` e os nomes de campo em `core/http/mappers.ts`. Telas, serviços e rotas não mudam: dependem apenas das classes abstratas de `core/api/apis.ts`. O que o front precisa do back-end está em `docs/PEDIDOS-AO-BACKEND.md`.
+## Equipe
 
-## Onde cada regra do PDF vive
-
-| Regra | Front (Angular) | Back-end (obrigatório) |
-|---|---|---|
-| Perfil vem do banco, não do e-mail enviado | exibe o `perfil` devolvido | sim |
-| Admin só vê dashboard, lojas e clientes | menu e rotas sem pedidos | sim (negar pedidos ao ADMIN) |
-| Busca só por nome; sem filtro por loja nem ordenação por preço | campo de busca por nome | sim |
-| Estoque zero visível, mas não comprável | botão bloqueado | sim |
-| Carrinho individual, no storage, mesmo após logout | `CartService` (localStorage por e-mail) | n/a |
-| Um pedido por loja na confirmação | exibe o resultado | **sim** |
-| Falta de estoque em qualquer item derruba a compra inteira | mostra os motivos (`detalhes`) | **sim, em transação** |
-| Estoque descontado uma única vez; cancelar repõe uma vez | n/a | **sim** |
-| Só PENDENTE pode ser cancelado ou concluído | esconde os botões | **sim** |
-| Preço do item = preço na data da compra | exibe `precoUnitario` | **sim** |
-| Produto com pedidos não é excluído, só desativado | oferece desativar após um 409 | **sim** |
-| Upload JPG, PNG ou WebP até 2 MB | valida no formulário | também validar |
-
-Os mocks em `core/mock/mock-*.api.ts` implementam todas essas regras e servem de **referência executável** para o back-end.
-
-## Pendências (do próprio PDF, seção 06)
-
-Liberar ou restringir os endpoints CRUD de usuário; como guardar a senha fictícia; recriação dos 4 produtos a cada inicialização sem duplicar; estratégia de deploy segura (login mockado não protege API publicada).
+- **Igor Barbosa:** base do projeto, núcleo, autenticação, carrinho e navegação.
+- **Evencio Neto:** área do cliente (catálogo, produto, carrinho e compra).
+- **Mayara Almeida:** lojista, pedidos e painel do administrador.
+- **Edson** (código) e **Paulo** (documentação): back-end.
