@@ -1,0 +1,17 @@
+# Deploy do CapShopp (front-end Angular) no Netlify.
+# Em modo simulado (useMock: true em src/app/core/config.ts) o sistema roda
+# inteiro no navegador, sem back-end.
+
+[build]
+  command = "npm run build"
+  publish = "dist/front-end-angular-capshopp/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# O Angular resolve as rotas no navegador: qualquer endereço (/catalogo,
+# /login, /admin...) precisa devolver o index.html, senão atualizar a página dá 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
