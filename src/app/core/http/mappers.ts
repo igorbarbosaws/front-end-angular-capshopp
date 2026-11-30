@@ -41,7 +41,7 @@ export function paraProduto(dto: ProdutoDto): Produto {
   return {
     id: dto.id,
     lojaId: dto.lojistaId,
-    // Enquanto o back-end não envia o nome da loja, mostramos "Loja <número>".
+    // A API envia só o id da loja; mostramos "Loja <id>" (o nome da conta de lojista).
     lojaNome: dto.lojaNome ?? dto.nomeLoja ?? dto.loja ?? `Loja ${dto.lojistaId}`,
     nome: dto.nome,
     descricao: dto.descricao ?? '',

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProdutoApi } from '../../core/api/apis';
+import { APP_CONFIG } from '../../core/config';
 import { ApiError, Produto, ProdutoInput } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/ui.services';
@@ -44,10 +45,12 @@ const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB (PDF, seção 04)
 
         <fieldset class="fld">
           <legend>Imagem</legend>
-          <div class="mode">
-            <label><input type="radio" name="modo" value="upload" [(ngModel)]="modo" /> Upload local</label>
-            <label><input type="radio" name="modo" value="url" [(ngModel)]="modo" /> URL</label>
-          </div>
+          @if (uploadDisponivel) {
+            <div class="mode">
+              <label><input type="radio" name="modo" value="upload" [(ngModel)]="modo" /> Upload local</label>
+              <label><input type="radio" name="modo" value="url" [(ngModel)]="modo" /> URL</label>
+            </div>
+          }
           @if (modo === 'upload') {
             <input id="arquivo" name="arquivo" type="file" accept="image/jpeg,image/png,image/webp" (change)="escolherArquivo($event)" />
             <div class="hint">JPG, PNG ou WebP, até 2 MB.</div>
@@ -92,7 +95,9 @@ export class ProdutoFormComponent implements OnInit {
   descricao = '';
   preco = '';
   estoque: number | null = null;
-  modo: ModoImagem = 'upload';
+  /** Upload de arquivo existe só na base de demonstração; a API recebe a imagem como URL. */
+  readonly uploadDisponivel = APP_CONFIG.useMock;
+  modo: ModoImagem = APP_CONFIG.useMock ? 'upload' : 'url';
   url = '';
 
   /** Imagem já salva no produto (ao editar). */
@@ -203,7 +208,7 @@ export class ProdutoFormComponent implements OnInit {
     this.estoque = p.estoque;
     // Imagem enviada por upload (data URL no mock) abre no modo upload; qualquer outra URL abre no modo URL.
     const upload = !!p.imagemUrl && p.imagemUrl.startsWith('data:');
-    this.modo = p.imagemUrl && !upload ? 'url' : 'upload';
+    this.modo = !this.uploadDisponivel || (p.imagemUrl && !upload) ? 'url' : 'upload';
     this.url = p.imagemUrl && !upload ? p.imagemUrl : '';
     this.imagemAtual.set(upload ? p.imagemUrl : null);
   }

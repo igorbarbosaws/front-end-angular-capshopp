@@ -17,13 +17,4 @@ export class MockAuthApi extends AuthApi {
     const { senha: _senha, ...usuario } = registro;
     return of(usuario);
   }
-
-  /** No modo simulado não há sessão no servidor. */
-  logout(): Observable<void> {
-    return of(undefined);
-  }
-
-  sessaoAtual(): Observable<Usuario> {
-    return erro('Não há sessão no modo simulado.', 401);
-  }
 }

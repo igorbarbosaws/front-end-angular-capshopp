@@ -2,16 +2,13 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { AuthApi } from '../api/apis';
-import { APP_CONFIG } from '../config';
 import { Usuario } from '../models';
 
 const CHAVE = 'capshopp-sessao-v2';
 
 /**
- * Sessão do usuário. O PDF define login DIDÁTICO (sem Spring Security):
- * guardamos o usuário devolvido pelo back-end. Se o back-end usar sessão HTTP
- * (cookie JSESSIONID), o navegador cuida do cookie (veja credenciais.interceptor.ts)
- * e aqui só validamos a sessão ao abrir o sistema e no logout.
+ * Sessão do usuário. O login é didático (sem Spring Security nem token):
+ * guardamos no navegador a conta e o perfil devolvidos pelo back-end.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -29,23 +26,10 @@ export class AuthService {
   }
 
   logout(): void {
-    if (!APP_CONFIG.useMock) {
-      // Avisa o back-end; se falhar, o usuário sai do mesmo jeito.
-      this.api.logout().subscribe({ error: () => undefined });
-    }
     this.limpar();
   }
 
-  /** Ao abrir o sistema com back-end real: confirma que a sessão guardada ainda vale. */
-  validarSessao(): void {
-    if (APP_CONFIG.useMock || !this._usuario()) return;
-    this.api.sessaoAtual().subscribe({
-      next: (usuario) => this.guardar(usuario),
-      error: () => undefined, // 401 é tratado em api-error.interceptor.ts
-    });
-  }
-
-  /** Chamado quando o back-end responde 401 fora do login: a sessão acabou. */
+  /** Chamado quando a API responde 401 fora do login: encerra a sessão guardada. */
   sessaoExpirada(): void {
     if (!this._usuario()) return;
     this.limpar();

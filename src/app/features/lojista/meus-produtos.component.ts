@@ -2,6 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProdutoApi } from '../../core/api/apis';
+import { APP_CONFIG } from '../../core/config';
 import { ApiError, Produto } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmService, ToastService } from '../../core/services/ui.services';
@@ -52,7 +53,9 @@ import { ProdutoImagemComponent } from '../../shared/shared-components';
               <td>
                 <div class="acts">
                   <a class="btn sm" [routerLink]="['/meus-produtos', p.id, 'editar']">Editar</a>
-                  <button type="button" class="btn sm" (click)="alternar(p)">{{ p.ativo ? 'Desativar' : 'Reativar' }}</button>
+                  @if (p.ativo || reativacao) {
+                    <button type="button" class="btn sm" (click)="alternar(p)">{{ p.ativo ? 'Desativar' : 'Reativar' }}</button>
+                  }
                   <button type="button" class="btn sm danger" (click)="excluir(p)">Excluir</button>
                 </div>
               </td>
@@ -78,6 +81,8 @@ export class MeusProdutosComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
 
+  /** A API só desativa produtos; reativar existe apenas na base de demonstração. */
+  readonly reativacao = APP_CONFIG.useMock;
   readonly produtos = signal<Produto[]>([]);
   readonly carregando = signal(true);
 

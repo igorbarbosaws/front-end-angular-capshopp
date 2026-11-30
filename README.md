@@ -38,13 +38,13 @@ A TechNova vende o smartphone e o notebook. A Arena Gamer vende o headset e o te
 - Só pedidos **PENDENTES** podem ser concluídos (pelo lojista) ou cancelados (pelo cliente ou pelo lojista dono do pedido).
 - O preço do item fica gravado no pedido e não muda se o produto for reajustado depois.
 - Produto que já está em algum pedido não é excluído, só desativado.
-- Imagem do produto: JPG, PNG ou WebP, até 2 MB.
+- Imagem do produto: na base de demonstração, upload de JPG, PNG ou WebP até 2 MB; com a API, a imagem é informada por URL.
 - O carrinho é individual e fica guardado no navegador, mesmo após o logout.
 
 ## Tecnologias
 
 - **Front-end:** Angular 22 (componentes standalone, signals, RxJS), TypeScript e SCSS, com rotas carregadas sob demanda e guards por perfil.
-- **Back-end:** API REST em Spring Boot (repositório `EdsonAguiar888/backend-capshopp`), com documentação Swagger.
+- **Back-end:** API REST em Java 21 e Spring Boot, com Spring Data JPA e banco H2 (repositório `EdsonAguiar888/backend-capshopp`), com documentação Swagger.
 - **Deploy do front-end:** Netlify.
 
 ## Como rodar localmente
@@ -85,7 +85,7 @@ src/app/
     ├── catalogo/         catálogo e detalhe do produto
     ├── carrinho/         carrinho e confirmação da compra
     ├── pedidos/          lista e detalhe (cliente e lojista)
-    ├── lojista/          meus produtos e formulário com upload de imagem
+    ├── lojista/          meus produtos e formulário de produto
     └── admin/            dashboard, lojas e clientes
 ```
 
@@ -106,13 +106,13 @@ npm start -- --proxy-config proxy.conf.json
 | Detalhe do produto | `GET /api/produtos/{id}` |
 | Produtos da loja | `GET /api/produtos?lojistaId=` |
 | Criar e editar produto | `POST /api/produtos` · `PUT /api/produtos/{id}` |
-| Desativar e excluir produto | `PATCH /api/produtos/{id}/desativar` · `DELETE /api/produtos/{id}` |
+| Desativar e excluir produto | `PATCH /api/produtos/{id}/desativar` · `DELETE /api/produtos/{id}` (409 se o produto tiver pedidos) |
 | Confirmar compra | `POST /api/compras` |
 | Listar e detalhar pedidos | `GET /api/pedidos?clienteId=` ou `?lojistaId=` · `GET /api/pedidos/{id}` |
 | Concluir e cancelar pedido | `PATCH /api/pedidos/{id}/concluir` · `PATCH /api/pedidos/{id}/cancelar` |
 | Dashboard, lojas e clientes | `GET /api/admin/dashboard` |
 
-Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. Erros da API são exibidos ao usuário com a mensagem devolvida pelo servidor (por exemplo, estoque insuficiente).
+Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. A API identifica o cliente e o lojista pelos ids enviados (`clienteId`, `lojistaId`), sem sessão nem token. Erros da API são exibidos ao usuário com a mensagem devolvida pelo servidor (por exemplo, estoque insuficiente).
 
 ## Deploy
 
