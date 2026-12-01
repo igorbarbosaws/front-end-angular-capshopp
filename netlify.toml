@@ -1,6 +1,4 @@
 # Deploy do CapShopp (front-end Angular) no Netlify.
-# Em modo simulado (useMock: true em src/app/core/config.ts) o sistema roda
-# inteiro no navegador, sem back-end.
 
 [build]
   command = "npm run build"
@@ -9,8 +7,16 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# O Angular resolve as rotas no navegador: qualquer endereço (/catalogo,
-# /login, /admin...) precisa devolver o index.html, senão atualizar a página dá 404.
+# As chamadas /api/* do site são repassadas ao back-end (Spring Boot no Render).
+# Assim o navegador fala só com o próprio site e não precisa de CORS.
+[[redirects]]
+  from = "/api/*"
+  to = "https://backend-capshopp.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# O Angular resolve as rotas no navegador: qualquer outro endereço (/catalogo,
+# /login, /admin...) devolve o index.html, senão atualizar a página dá 404.
 [[redirects]]
   from = "/*"
   to = "/index.html"
