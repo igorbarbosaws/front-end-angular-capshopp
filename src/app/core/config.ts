@@ -1,20 +1,18 @@
 export interface AppConfig {
   /**
-   * true  = usa dados simulados no navegador (core/mock).
-   * false = chama o back-end Spring Boot (core/http).
-   * Troque para false quando o back-end estiver disponível.
+   * false = chama a API do back-end Spring Boot (core/http). É o modo do site publicado.
+   * true  = base de demonstração no navegador (core/mock), sem back-end, para desenvolvimento offline.
    */
   useMock: boolean;
   /**
-   * Endereço base da API do back-end. Com "/api" o Angular encaminha as chamadas
-   * ao Spring Boot pelo proxy de desenvolvimento (proxy.conf.json), sem CORS:
-   *   ng serve --proxy-config proxy.conf.json -o
-   * Em produção, use o endereço completo (ex.: "https://api.capshopp.com/api").
+   * Endereço base da API. Com "/api", as chamadas passam pelo mesmo endereço do site:
+   * no desenvolvimento, o proxy do Angular (proxy.conf.json) as encaminha ao Spring Boot;
+   * no Netlify, o redirecionamento de /api/* (netlify.toml) as encaminha ao back-end no Render.
    */
   apiBaseUrl: string;
 }
 
 export const APP_CONFIG: AppConfig = {
-  useMock: true,
+  useMock: false,
   apiBaseUrl: '/api',
 };

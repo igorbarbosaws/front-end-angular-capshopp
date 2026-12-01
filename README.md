@@ -6,6 +6,10 @@ Marketplace multi-lojas em que o cliente navega pelos produtos de todas as lojas
 
 **Acesse a aplicação:** https://capshopp.netlify.app/login
 
+**API (back-end):** https://backend-capshopp.onrender.com/api/catalogo
+
+> A API roda em um plano gratuito que "dorme" após alguns minutos sem uso. Na primeira visita pode levar cerca de 1 minuto para responder; depois fica rápida. Os dados ficam em um banco H2 em memória, então voltam ao estado inicial (seed) quando o serviço reinicia.
+
 ## Perfis
 
 | Perfil | O que faz | Telas |
@@ -26,8 +30,7 @@ São as mesmas cinco contas do seed do back-end. Senha de todas: `12345`. Digite
 | Cliente | Cliente 1 | cliente1@teste.com |
 | Cliente | Cliente 2 | cliente2@teste.com |
 
-Produtos iniciais: a Loja 1 vende Camiseta (R$ 59,90, 15 unidades) e Mochila (R$ 129,90, 8); a Loja 2 vende Mouse (R$ 79,90, 10) e Teclado (R$ 149,90, 5). No Dashboard do administrador, o botão **Restaurar dados iniciais** volta a base de demonstração ao estado de partida.
-
+Produtos iniciais: a Loja 1 vende Camiseta (R$ 59,90, 15 unidades) e Mochila (R$ 129,90, 8); a Loja 2 vende Mouse (R$ 79,90, 10) e Teclado (R$ 149,90, 5). 
 ## Regras de negócio
 
 - A busca do catálogo é só por nome.
@@ -45,7 +48,7 @@ Produtos iniciais: a Loja 1 vende Camiseta (R$ 59,90, 15 unidades) e Mochila (R$
 
 - **Front-end:** Angular 22 (componentes standalone, signals, RxJS), TypeScript e SCSS, com rotas carregadas sob demanda e guards por perfil.
 - **Back-end:** API REST em Java 21 e Spring Boot, com Spring Data JPA e banco H2 (repositório `EdsonAguiar888/backend-capshopp`), com documentação Swagger.
-- **Deploy do front-end:** Netlify.
+- **Publicação:** front-end no Netlify e back-end no Render (Docker).
 
 ## Como rodar localmente
 
@@ -56,7 +59,9 @@ npm install
 npm start
 ```
 
-Abre em `http://localhost:4200`. Para gerar a versão de produção:
+Abre em `http://localhost:4200`. O `npm start` usa o `proxy.conf.json`, que encaminha as chamadas `/api` para `http://localhost:8080`; portanto, suba o back-end local antes (`./mvnw spring-boot:run` na pasta do back-end). Para usar a API publicada sem rodar o back-end, troque o `target` do `proxy.conf.json` por `https://backend-capshopp.onrender.com`.
+
+Para gerar a versão de produção:
 
 ```bash
 npm run build   # saída em dist/front-end-angular-capshopp/browser
@@ -89,15 +94,14 @@ src/app/
     └── admin/            dashboard, lojas e clientes
 ```
 
-As telas dependem apenas dos contratos de `core/api/apis.ts`. A flag `useMock` em `src/app/core/config.ts` define se eles são atendidos pela base de demonstração (`core/mock`) ou pela API Spring Boot (`core/http`), sem alterar telas, rotas ou serviços.
+As telas dependem apenas dos contratos de `core/api/apis.ts`. A flag `useMock` em `src/app/core/config.ts` define como eles são atendidos: pela API Spring Boot (`core/http`, `useMock: false`, modo do site publicado) ou por uma base de demonstração no navegador (`core/mock`, `useMock: true`), que traz os mesmos dados iniciais e as mesmas regras e permite desenvolver sem back-end. Nenhuma tela, rota ou serviço muda entre os dois modos.
 
 ## Integração com a API
 
-Com `useMock: false`, o front chama a API em `apiBaseUrl` (padrão `/api`). No desenvolvimento, o `proxy.conf.json` encaminha `/api` para `http://localhost:8080`:
+O front chama a API em `apiBaseUrl` (padrão `/api`), sempre pelo mesmo endereço do site:
 
-```bash
-npm start -- --proxy-config proxy.conf.json
-```
+- **Desenvolvimento:** o proxy do Angular (`proxy.conf.json`) encaminha `/api` ao back-end.
+- **Publicado:** o Netlify encaminha `/api/*` ao back-end no Render (regra em `netlify.toml`), então o navegador fala só com o próprio site e não precisa de CORS.
 
 | Ação | Chamada |
 |---|---|
@@ -112,11 +116,12 @@ npm start -- --proxy-config proxy.conf.json
 | Concluir e cancelar pedido | `PATCH /api/pedidos/{id}/concluir` · `PATCH /api/pedidos/{id}/cancelar` |
 | Dashboard, lojas e clientes | `GET /api/admin/dashboard` |
 
-Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. A API identifica o cliente e o lojista pelos ids enviados (`clienteId`, `lojistaId`), sem sessão nem token. Erros da API são exibidos ao usuário com a mensagem devolvida pelo servidor (por exemplo, estoque insuficiente).
+Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. A API identifica o cliente e o lojista pelos ids enviados (`clienteId`, `lojistaId`), sem sessão nem token. Os produtos do seed trazem endereços de imagem de exemplo (`example.com`); o front os troca pelas imagens de `public/produtos/`. Erros da API aparecem ao usuário em mensagens claras (por exemplo, "E-mail ou senha incorretos" ou estoque insuficiente).
 
 ## Deploy
 
-O `netlify.toml` define o build (`npm run build`), a pasta publicada (`dist/front-end-angular-capshopp/browser`) e o redirecionamento de qualquer rota para `index.html`, necessário para as rotas do Angular funcionarem ao atualizar a página.
+- **Front-end (Netlify):** o `netlify.toml` define o build (`npm run build`), a pasta publicada (`dist/front-end-angular-capshopp/browser`), o encaminhamento de `/api/*` ao back-end e o redirecionamento das demais rotas para `index.html`, necessário para as rotas do Angular funcionarem ao atualizar a página. Cada push na `main` publica uma nova versão.
+- **Back-end (Render):** serviço web com Docker (`Dockerfile` na raiz do repositório do back-end, build em duas etapas com Maven e Java 21). Para fechar o console do banco, defina `SPRING_H2_CONSOLE_ENABLED=false` nas variáveis do serviço.
 
 ## Equipe
 

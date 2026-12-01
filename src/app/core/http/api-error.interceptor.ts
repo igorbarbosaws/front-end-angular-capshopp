@@ -14,20 +14,24 @@ interface CorpoErro {
 }
 
 /** Usado quando o back-end não manda texto (o Spring não envia "message" por padrão). */
-function mensagemPadrao(status: number): string {
+function mensagemPadrao(status: number, login = false): string {
   switch (status) {
     case 0:
       return 'Não foi possível conectar ao servidor. Verifique se o back-end está em execução.';
     case 400:
       return 'Os dados enviados não são válidos.';
     case 401:
-      return 'Sua sessão expirou ou os dados de acesso estão incorretos.';
+      return login ? 'E-mail ou senha incorretos.' : 'Sua sessão expirou. Entre novamente.';
     case 403:
       return 'Você não tem permissão para esta ação.';
     case 404:
       return 'Não encontrado.';
     case 409:
       return 'A operação não pôde ser concluída (por exemplo, estoque insuficiente ou pedido que não está pendente).';
+    case 502:
+    case 503:
+    case 504:
+      return 'O servidor está iniciando. Aguarde cerca de um minuto e tente novamente.';
     default:
       return `Erro inesperado (${status}).`;
   }
@@ -48,7 +52,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
         const corpo = (typeof erro.error === 'object' ? erro.error : null) as CorpoErro | null;
         const texto = corpo?.mensagem || corpo?.message || corpo?.detail || '';
         const detalhes = Array.isArray(corpo?.detalhes) ? corpo.detalhes : [];
-        return throwError(() => new ApiError(texto || mensagemPadrao(erro.status), detalhes, erro.status));
+        return throwError(() => new ApiError(texto || mensagemPadrao(erro.status, req.url === URLS.login()), detalhes, erro.status));
       }
       return throwError(() => erro);
     }),
