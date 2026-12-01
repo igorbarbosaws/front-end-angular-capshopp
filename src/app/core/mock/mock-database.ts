@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Pedido, Produto, Usuario } from '../models';
 
 /**
- * Banco simulado, guardado no localStorage do navegador. Existe só para o
- * front funcionar enquanto o back-end não está pronto. Não use em produção.
+ * Base de demonstração, guardada no localStorage do navegador, com os mesmos
+ * dados iniciais (seed) do back-end. Aplica no navegador as mesmas regras da API.
  */
 
 export interface UsuarioRegistro extends Usuario {
@@ -21,32 +21,31 @@ interface Estado {
   pedidos: PedidoRegistro[];
 }
 
-const CHAVE = 'capshopp-mock-db-v3';
+const CHAVE = 'capshopp-mock-db-v4';
 
-/** Os cinco usuários do PDF. No back-end real são inseridos por INSERT SQL. */
+/** Os cinco usuários do seed do back-end (data.sql). Senha de todos: 12345. */
 const USUARIOS: UsuarioRegistro[] = [
-  { id: 1, nome: 'Renata Figueiredo', email: 'renata.figueiredo@teste.com', senha: '123456', perfil: 'ADMIN' },
-  { id: 2, nome: 'TechNova Eletrônicos', email: 'technova@teste.com', senha: '123456', perfil: 'LOJISTA' },
-  { id: 3, nome: 'Arena Gamer', email: 'arenagamer@teste.com', senha: '123456', perfil: 'LOJISTA' },
-  { id: 4, nome: 'Ana Beatriz Souza', email: 'ana.souza@teste.com', senha: '123456', perfil: 'CLIENTE' },
-  { id: 5, nome: 'Carlos Eduardo Lima', email: 'carlos.lima@teste.com', senha: '123456', perfil: 'CLIENTE' },
+  { id: 1, nome: 'Administrador CapShopp', email: 'admin@teste.com', senha: '12345', perfil: 'ADMIN' },
+  { id: 2, nome: 'Loja 1', email: 'loja1@teste.com', senha: '12345', perfil: 'LOJISTA' },
+  { id: 3, nome: 'Loja 2', email: 'loja2@teste.com', senha: '12345', perfil: 'LOJISTA' },
+  { id: 4, nome: 'Cliente 1', email: 'cliente1@teste.com', senha: '12345', perfil: 'CLIENTE' },
+  { id: 5, nome: 'Cliente 2', email: 'cliente2@teste.com', senha: '12345', perfil: 'CLIENTE' },
 ];
 
 function semente(): Estado {
-  const base = { imagemUrl: null, ativo: true };
   return {
-    seq: { produto: 5, pedido: 1001 },
+    seq: { produto: 5, pedido: 1 },
     pedidos: [],
-    // Quatro produtos de exemplo, dois por loja (PDF, seção 04).
+    // Os quatro produtos do seed do back-end, dois por loja.
     produtos: [
-      { ...base, id: 1, lojaId: 2, lojaNome: 'TechNova Eletrônicos', nome: 'Smartphone 5G Pro 256 GB', preco: 2499, estoque: 8,
-        descricao: 'Tela de 6,7 polegadas, câmera tripla e bateria para o dia todo.' },
-      { ...base, id: 2, lojaId: 2, lojaNome: 'TechNova Eletrônicos', nome: 'Notebook Ultra 14', preco: 4299, estoque: 5,
-        descricao: 'Notebook leve de 14 polegadas, 16 GB de memória e SSD de 512 GB.' },
-      { ...base, id: 3, lojaId: 3, lojaNome: 'Arena Gamer', nome: 'Headset Gamer Surround 7.1', preco: 799.9, estoque: 15,
-        descricao: 'Som envolvente, microfone removível e almofadas macias.' },
-      { ...base, id: 4, lojaId: 3, lojaNome: 'Arena Gamer', nome: 'Teclado Mecânico RGB', preco: 219.9, estoque: 0,
-        descricao: 'Switches mecânicos, iluminação RGB e layout ABNT2.' },
+      { id: 1, lojaId: 2, lojaNome: 'Loja 1', nome: 'Camiseta', descricao: 'Camiseta de exemplo', preco: 59.9, estoque: 15,
+        imagemUrl: 'https://example.com/camiseta.jpg', ativo: true },
+      { id: 2, lojaId: 2, lojaNome: 'Loja 1', nome: 'Mochila', descricao: 'Mochila de exemplo', preco: 129.9, estoque: 8,
+        imagemUrl: 'https://example.com/mochila.jpg', ativo: true },
+      { id: 3, lojaId: 3, lojaNome: 'Loja 2', nome: 'Mouse', descricao: 'Mouse de exemplo', preco: 79.9, estoque: 10,
+        imagemUrl: 'https://example.com/mouse.jpg', ativo: true },
+      { id: 4, lojaId: 3, lojaNome: 'Loja 2', nome: 'Teclado', descricao: 'Teclado de exemplo', preco: 149.9, estoque: 5,
+        imagemUrl: 'https://example.com/teclado.jpg', ativo: true },
     ],
   };
 }

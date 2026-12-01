@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ProdutoApi } from '../api/apis';
-import { ApiError, Produto, ProdutoInput } from '../models';
+import { Produto, ProdutoInput } from '../models';
 import { AuthService } from '../services/auth.service';
 import { URLS } from './api-urls';
 import { ProdutoDto } from './dto';
@@ -12,7 +12,7 @@ import { paraProduto } from './mappers';
  * Produtos no back-end Spring Boot. Pontos do contrato da API:
  *  - o lojista é informado pelo corpo (lojistaId), não por sessão;
  *  - a imagem é só uma URL de texto (campo "imagem"); não há upload de arquivo;
- *  - o produto pode ser desativado, mas a API não tem rota para reativá-lo.
+ *  - o produto pode ser desativado (PATCH /produtos/{id}/desativar).
  */
 @Injectable()
 export class HttpProdutoApi extends ProdutoApi {
@@ -45,10 +45,7 @@ export class HttpProdutoApi extends ProdutoApi {
       .pipe(map(paraProduto));
   }
 
-  alterarAtivo(id: number, ativo: boolean): Observable<Produto> {
-    if (ativo) {
-      return throwError(() => new ApiError('A API não permite reativar produtos. Cadastre o produto novamente.'));
-    }
+  desativar(id: number): Observable<Produto> {
     return this.http.patch<ProdutoDto>(URLS.produtoDesativar(id), null).pipe(map(paraProduto));
   }
 

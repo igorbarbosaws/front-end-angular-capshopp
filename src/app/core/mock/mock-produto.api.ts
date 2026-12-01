@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ProdutoApi } from '../api/apis';
 import { Produto, ProdutoInput } from '../models';
 import { MockDatabase } from './mock-database';
-import { clonar, erro, normalizar, resolverImagem } from './mock-helpers';
+import { clonar, erro, normalizar } from './mock-helpers';
 
 @Injectable()
 export class MockProdutoApi extends ProdutoApi {
@@ -29,49 +29,41 @@ export class MockProdutoApi extends ProdutoApi {
   criar(lojaId: number, dados: ProdutoInput): Observable<Produto> {
     const loja = this.db.usuarios.find((u) => u.id === lojaId && u.perfil === 'LOJISTA');
     if (!loja) return erro('Loja não encontrada.', 403);
-    return resolverImagem(dados).pipe(
-      map((imagemUrl) => {
-        const produto: Produto = {
-          id: this.db.estado.seq.produto++,
-          lojaId,
-          lojaNome: loja.nome,
-          nome: dados.nome,
-          descricao: dados.descricao,
-          preco: dados.preco,
-          estoque: dados.estoque,
-          imagemUrl,
-          ativo: true,
-        };
-        this.db.estado.produtos.push(produto);
-        this.db.salvar();
-        return clonar(produto);
-      }),
-    );
+    const produto: Produto = {
+      id: this.db.estado.seq.produto++,
+      lojaId,
+      lojaNome: loja.nome,
+      nome: dados.nome,
+      descricao: dados.descricao,
+      preco: dados.preco,
+      estoque: dados.estoque,
+      imagemUrl: dados.imagemUrl,
+      ativo: true,
+    };
+    this.db.estado.produtos.push(produto);
+    this.db.salvar();
+    return of(clonar(produto));
   }
 
   atualizar(id: number, dados: ProdutoInput): Observable<Produto> {
     const produto = this.db.estado.produtos.find((p) => p.id === id);
     if (!produto) return erro('Produto não encontrado.', 404);
-    return resolverImagem(dados).pipe(
-      map((imagemUrl) => {
-        // Pedidos antigos guardam o preço da compra e não são afetados.
-        Object.assign(produto, {
-          nome: dados.nome,
-          descricao: dados.descricao,
-          preco: dados.preco,
-          estoque: dados.estoque,
-          imagemUrl,
-        });
-        this.db.salvar();
-        return clonar(produto);
-      }),
-    );
+    // Pedidos antigos guardam o preço da compra e não são afetados.
+    Object.assign(produto, {
+      nome: dados.nome,
+      descricao: dados.descricao,
+      preco: dados.preco,
+      estoque: dados.estoque,
+      imagemUrl: dados.imagemUrl,
+    });
+    this.db.salvar();
+    return of(clonar(produto));
   }
 
-  alterarAtivo(id: number, ativo: boolean): Observable<Produto> {
+  desativar(id: number): Observable<Produto> {
     const produto = this.db.estado.produtos.find((p) => p.id === id);
     if (!produto) return erro('Produto não encontrado.', 404);
-    produto.ativo = ativo;
+    produto.ativo = false;
     this.db.salvar();
     return of(clonar(produto));
   }

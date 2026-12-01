@@ -2,16 +2,10 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProdutoApi } from '../../core/api/apis';
-import { APP_CONFIG } from '../../core/config';
 import { ApiError, Produto, ProdutoInput } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/ui.services';
 import { arteProduto } from '../../core/util/product-art';
-
-type ModoImagem = 'upload' | 'url';
-
-const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp'];
-const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB (PDF, seção 04)
 
 /** Cadastro e edição de produto da própria loja. */
 @Component({
@@ -44,20 +38,9 @@ const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB (PDF, seção 04)
         </div>
 
         <fieldset class="fld">
-          <legend>Imagem</legend>
-          @if (uploadDisponivel) {
-            <div class="mode">
-              <label><input type="radio" name="modo" value="upload" [(ngModel)]="modo" /> Upload local</label>
-              <label><input type="radio" name="modo" value="url" [(ngModel)]="modo" /> URL</label>
-            </div>
-          }
-          @if (modo === 'upload') {
-            <input id="arquivo" name="arquivo" type="file" accept="image/jpeg,image/png,image/webp" (change)="escolherArquivo($event)" />
-            <div class="hint">JPG, PNG ou WebP, até 2 MB.</div>
-          } @else {
-            <input id="url" name="url" type="text" placeholder="https://exemplo.com/imagem.jpg" [(ngModel)]="url" />
-            <div class="hint">Sem imagem, uma ilustração padrão é usada.</div>
-          }
+          <legend>Imagem (URL)</legend>
+          <input id="url" name="url" type="text" placeholder="https://exemplo.com/imagem.jpg" [(ngModel)]="url" (ngModelChange)="urlMudou()" />
+          <div class="hint">Sem imagem, uma ilustração padrão é usada.</div>
           <div class="preview"><img [src]="previa()" alt="Pré-visualização da imagem" (error)="previaFalhou()" /></div>
         </fieldset>
 
@@ -95,22 +78,14 @@ export class ProdutoFormComponent implements OnInit {
   descricao = '';
   preco = '';
   estoque: number | null = null;
-  /** Upload de arquivo existe só na base de demonstração; a API recebe a imagem como URL. */
-  readonly uploadDisponivel = APP_CONFIG.useMock;
-  modo: ModoImagem = APP_CONFIG.useMock ? 'upload' : 'url';
   url = '';
 
-  /** Imagem já salva no produto (ao editar). */
-  private readonly imagemAtual = signal<string | null>(null);
-  /** Arquivo escolhido agora e sua pré-visualização. */
-  private arquivo: File | null = null;
-  private readonly previaArquivo = signal<string | null>(null);
   private readonly previaQuebrada = signal(false);
 
   /** Método (não computed): depende de campos do formulário que não são signals. */
   previa(): string {
-    const escolhida = this.modo === 'upload' ? (this.previaArquivo() ?? this.imagemAtual()) : null;
-    const candidata = this.previaQuebrada() ? null : (escolhida ?? (this.modo === 'url' && this.url ? this.url : null));
+    const endereco = this.url.trim();
+    const candidata = this.previaQuebrada() || !endereco ? null : endereco;
     return candidata ?? arteProduto(this.nome || 'produto');
   }
 
@@ -128,26 +103,8 @@ export class ProdutoFormComponent implements OnInit {
     });
   }
 
-  escolherArquivo(evento: Event): void {
-    const input = evento.target as HTMLInputElement;
-    const arquivo = input.files?.[0];
-    if (!arquivo) return;
-    if (!TIPOS_IMAGEM.includes(arquivo.type)) {
-      this.erros.set(['Formato não aceito. Use JPG, PNG ou WebP.']);
-      input.value = '';
-      return;
-    }
-    if (arquivo.size > LIMITE_BYTES) {
-      this.erros.set(['A imagem passa de 2 MB. Escolha um arquivo menor.']);
-      input.value = '';
-      return;
-    }
-    this.erros.set([]);
-    this.arquivo = arquivo;
+  urlMudou(): void {
     this.previaQuebrada.set(false);
-    const leitor = new FileReader();
-    leitor.onload = () => this.previaArquivo.set(leitor.result as string);
-    leitor.readAsDataURL(arquivo);
   }
 
   previaFalhou(): void {
@@ -167,7 +124,7 @@ export class ProdutoFormComponent implements OnInit {
     if (estoque === null || !Number.isInteger(estoque) || estoque < 0) {
       erros.push('O estoque deve ser um número inteiro, zero ou maior.');
     }
-    if (this.modo === 'url' && this.url.trim() && !/^https?:\/\//i.test(this.url.trim())) {
+    if (this.url.trim() && !/^https?:\/\//i.test(this.url.trim())) {
       erros.push('A URL da imagem deve começar com http:// ou https://.');
     }
     this.erros.set(erros);
@@ -178,8 +135,7 @@ export class ProdutoFormComponent implements OnInit {
       descricao: this.descricao.trim(),
       preco,
       estoque,
-      imagemUrl: this.modo === 'url' ? this.url.trim() || null : this.imagemAtual(),
-      imagemArquivo: this.modo === 'upload' ? this.arquivo : null,
+      imagemUrl: this.url.trim() || null,
     };
 
     this.salvando.set(true);
@@ -206,10 +162,6 @@ export class ProdutoFormComponent implements OnInit {
     this.descricao = p.descricao;
     this.preco = String(p.preco).replace('.', ',');
     this.estoque = p.estoque;
-    // Imagem enviada por upload (data URL no mock) abre no modo upload; qualquer outra URL abre no modo URL.
-    const upload = !!p.imagemUrl && p.imagemUrl.startsWith('data:');
-    this.modo = !this.uploadDisponivel || (p.imagemUrl && !upload) ? 'url' : 'upload';
-    this.url = p.imagemUrl && !upload ? p.imagemUrl : '';
-    this.imagemAtual.set(upload ? p.imagemUrl : null);
+    this.url = p.imagemUrl ?? '';
   }
 }

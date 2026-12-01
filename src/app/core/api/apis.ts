@@ -33,7 +33,8 @@ export abstract class ProdutoApi {
   abstract listarDaLoja(lojaId: number): Observable<Produto[]>;
   abstract criar(lojaId: number, dados: ProdutoInput): Observable<Produto>;
   abstract atualizar(id: number, dados: ProdutoInput): Observable<Produto>;
-  abstract alterarAtivo(id: number, ativo: boolean): Observable<Produto>;
+  /** Desativa o produto: ele some do catálogo e continua nos pedidos antigos. */
+  abstract desativar(id: number): Observable<Produto>;
   /** Produto ligado a pedidos não é excluído: o back-end responde 409. */
   abstract excluir(id: number): Observable<void>;
 }

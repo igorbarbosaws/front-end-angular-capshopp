@@ -16,17 +16,17 @@ Marketplace multi-lojas em que o cliente navega pelos produtos de todas as lojas
 
 ## Contas para teste
 
-Senha de todas: `123456`. Digite e-mail e senha na tela de login.
+São as mesmas cinco contas do seed do back-end. Senha de todas: `12345`. Digite e-mail e senha na tela de login.
 
 | Perfil | Nome | E-mail |
 |---|---|---|
-| Administrador | Renata Figueiredo | renata.figueiredo@teste.com |
-| Lojista | TechNova Eletrônicos | technova@teste.com |
-| Lojista | Arena Gamer | arenagamer@teste.com |
-| Cliente | Ana Beatriz Souza | ana.souza@teste.com |
-| Cliente | Carlos Eduardo Lima | carlos.lima@teste.com |
+| Administrador | Administrador CapShopp | admin@teste.com |
+| Lojista | Loja 1 | loja1@teste.com |
+| Lojista | Loja 2 | loja2@teste.com |
+| Cliente | Cliente 1 | cliente1@teste.com |
+| Cliente | Cliente 2 | cliente2@teste.com |
 
-A TechNova vende o smartphone e o notebook. A Arena Gamer vende o headset e o teclado, este sem estoque de propósito, para mostrar o bloqueio de compra. No Dashboard do administrador, o botão **Restaurar dados iniciais** volta a base de demonstração ao estado de partida.
+Produtos iniciais: a Loja 1 vende Camiseta (R$ 59,90, 15 unidades) e Mochila (R$ 129,90, 8); a Loja 2 vende Mouse (R$ 79,90, 10) e Teclado (R$ 149,90, 5). No Dashboard do administrador, o botão **Restaurar dados iniciais** volta a base de demonstração ao estado de partida.
 
 ## Regras de negócio
 
@@ -38,7 +38,7 @@ A TechNova vende o smartphone e o notebook. A Arena Gamer vende o headset e o te
 - Só pedidos **PENDENTES** podem ser concluídos (pelo lojista) ou cancelados (pelo cliente ou pelo lojista dono do pedido).
 - O preço do item fica gravado no pedido e não muda se o produto for reajustado depois.
 - Produto que já está em algum pedido não é excluído, só desativado.
-- Imagem do produto: na base de demonstração, upload de JPG, PNG ou WebP até 2 MB; com a API, a imagem é informada por URL.
+- A imagem do produto é informada por URL; sem imagem, o sistema usa uma ilustração padrão.
 - O carrinho é individual e fica guardado no navegador, mesmo após o logout.
 
 ## Tecnologias

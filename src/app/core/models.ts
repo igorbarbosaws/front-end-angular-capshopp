@@ -22,7 +22,7 @@ export interface Produto {
   descricao: string;
   preco: number;
   estoque: number;
-  /** URL pública da imagem, ou null quando o produto não tem imagem. */
+  /** Endereço (URL) da imagem, ou null quando o produto não tem imagem. */
   imagemUrl: string | null;
   /** Produto desativado some do catálogo, mas continua ligado aos pedidos antigos. */
   ativo: boolean;
@@ -35,8 +35,6 @@ export interface ProdutoInput {
   preco: number;
   estoque: number;
   imagemUrl: string | null;
-  /** Upload local (JPG, PNG ou WebP, até 2 MB). Quando presente, substitui imagemUrl. */
-  imagemArquivo?: File | null;
 }
 
 export interface ItemPedido {
