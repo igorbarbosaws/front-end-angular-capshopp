@@ -38,7 +38,7 @@ Produtos iniciais: a Loja 1 vende Camiseta (R$ 59,90, 15 unidades) e Mochila (R$
 - Só pedidos **PENDENTES** podem ser concluídos (pelo lojista) ou cancelados (pelo cliente ou pelo lojista dono do pedido).
 - O preço do item fica gravado no pedido e não muda se o produto for reajustado depois.
 - Produto que já está em algum pedido não é excluído, só desativado.
-- A imagem do produto é informada por URL; sem imagem, o sistema usa uma ilustração padrão.
+- A imagem do produto é informada por URL (`https://...`) ou por caminho do próprio site (`/produtos/camiseta.png`, arquivos em `public/produtos/`); sem imagem, o sistema usa uma ilustração padrão.
 - O carrinho é individual e fica guardado no navegador, mesmo após o logout.
 
 ## Tecnologias

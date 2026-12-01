@@ -39,7 +39,7 @@ import { arteProduto } from '../../core/util/product-art';
 
         <fieldset class="fld">
           <legend>Imagem (URL)</legend>
-          <input id="url" name="url" type="text" placeholder="https://exemplo.com/imagem.jpg" [(ngModel)]="url" (ngModelChange)="urlMudou()" />
+          <input id="url" name="url" type="text" placeholder="https://exemplo.com/imagem.jpg ou /produtos/camiseta.png" [(ngModel)]="url" (ngModelChange)="urlMudou()" />
           <div class="hint">Sem imagem, uma ilustração padrão é usada.</div>
           <div class="preview"><img [src]="previa()" alt="Pré-visualização da imagem" (error)="previaFalhou()" /></div>
         </fieldset>
@@ -124,8 +124,8 @@ export class ProdutoFormComponent implements OnInit {
     if (estoque === null || !Number.isInteger(estoque) || estoque < 0) {
       erros.push('O estoque deve ser um número inteiro, zero ou maior.');
     }
-    if (this.url.trim() && !/^https?:\/\//i.test(this.url.trim())) {
-      erros.push('A URL da imagem deve começar com http:// ou https://.');
+    if (this.url.trim() && !/^(https?:\/\/|\/)/i.test(this.url.trim())) {
+      erros.push('O endereço da imagem deve começar com http://, https:// ou /.');
     }
     this.erros.set(erros);
     if (erros.length || estoque === null) return;

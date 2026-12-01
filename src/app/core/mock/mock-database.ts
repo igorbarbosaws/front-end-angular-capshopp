@@ -39,13 +39,13 @@ function semente(): Estado {
     // Os quatro produtos do seed do back-end, dois por loja.
     produtos: [
       { id: 1, lojaId: 2, lojaNome: 'Loja 1', nome: 'Camiseta', descricao: 'Camiseta de exemplo', preco: 59.9, estoque: 15,
-        imagemUrl: 'https://example.com/camiseta.jpg', ativo: true },
+        imagemUrl: '/produtos/camiseta.png', ativo: true },
       { id: 2, lojaId: 2, lojaNome: 'Loja 1', nome: 'Mochila', descricao: 'Mochila de exemplo', preco: 129.9, estoque: 8,
-        imagemUrl: 'https://example.com/mochila.jpg', ativo: true },
+        imagemUrl: '/produtos/mochila.png', ativo: true },
       { id: 3, lojaId: 3, lojaNome: 'Loja 2', nome: 'Mouse', descricao: 'Mouse de exemplo', preco: 79.9, estoque: 10,
-        imagemUrl: 'https://example.com/mouse.jpg', ativo: true },
+        imagemUrl: '/produtos/mouse.png', ativo: true },
       { id: 4, lojaId: 3, lojaNome: 'Loja 2', nome: 'Teclado', descricao: 'Teclado de exemplo', preco: 149.9, estoque: 5,
-        imagemUrl: 'https://example.com/teclado.jpg', ativo: true },
+        imagemUrl: '/produtos/teclado.png', ativo: true },
     ],
   };
 }

@@ -15,13 +15,33 @@ function origemDaApi(): string {
   }
 }
 
-/** Imagem pode vir como URL completa, caminho "/api/imagens/x.png" ou só "x.png". */
+/** Imagem pode vir como URL completa, caminho do próprio site ("/produtos/x.png"), caminho da API ("/api/imagens/x.png") ou só "x.png". */
 export function urlImagem(imagem: string | null | undefined): string | null {
   const valor = imagem?.trim();
   if (!valor) return null;
   if (/^(https?:|data:)/i.test(valor)) return valor;
-  if (valor.startsWith('/')) return `${origemDaApi()}${valor}`;
+  if (valor.startsWith('/api/')) return `${origemDaApi()}${valor}`;
+  if (valor.startsWith('/')) return valor;
   return `${APP_CONFIG.apiBaseUrl}/imagens/${valor}`;
+}
+
+/** Imagens do próprio site (public/produtos) para os produtos do seed da API. */
+const IMAGENS_DO_SITE: Record<string, string> = {
+  camiseta: '/produtos/camiseta.png',
+  mochila: '/produtos/mochila.png',
+  mouse: '/produtos/mouse.png',
+  teclado: '/produtos/teclado.png',
+};
+
+/**
+ * A API guarda a imagem como texto. O seed usa endereços de exemplo (example.com),
+ * que não abrem: nesse caso usamos a imagem do site com o nome do produto.
+ */
+export function imagemDoProduto(nome: string, imagem: string | null | undefined): string | null {
+  const url = urlImagem(imagem);
+  if (url && !/^https?:\/\/([^/]+\.)?example\.com(\/|$)/i.test(url)) return url;
+  const chave = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  return IMAGENS_DO_SITE[chave] ?? null;
 }
 
 function paraIso(valor: string | number | undefined): string {
@@ -47,7 +67,7 @@ export function paraProduto(dto: ProdutoDto): Produto {
     descricao: dto.descricao ?? '',
     preco: Number(dto.preco),
     estoque: dto.estoque,
-    imagemUrl: urlImagem(dto.imagem),
+    imagemUrl: imagemDoProduto(dto.nome, dto.imagem),
     ativo: dto.ativo,
   };
 }
@@ -58,7 +78,7 @@ function paraItem(dto: ItemPedidoDto): ItemPedido {
     nomeProduto: dto.nomeProduto ?? dto.nome ?? `Produto ${dto.produtoId}`,
     precoUnitario: Number(dto.precoUnitario),
     quantidade: dto.quantidade,
-    imagemUrl: urlImagem(dto.imagem),
+    imagemUrl: imagemDoProduto(dto.nomeProduto ?? dto.nome ?? '', dto.imagem),
   };
 }
 
