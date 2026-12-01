@@ -16,17 +16,17 @@ Marketplace multi-lojas em que o cliente navega pelos produtos de todas as lojas
 
 ## Contas para teste
 
-Senha de todas: `123456`. Digite e-mail e senha na tela de login.
+São as mesmas cinco contas do seed do back-end. Senha de todas: `12345`. Digite e-mail e senha na tela de login.
 
 | Perfil | Nome | E-mail |
 |---|---|---|
-| Administrador | Renata Figueiredo | renata.figueiredo@teste.com |
-| Lojista | TechNova Eletrônicos | technova@teste.com |
-| Lojista | Arena Gamer | arenagamer@teste.com |
-| Cliente | Ana Beatriz Souza | ana.souza@teste.com |
-| Cliente | Carlos Eduardo Lima | carlos.lima@teste.com |
+| Administrador | Administrador CapShopp | admin@teste.com |
+| Lojista | Loja 1 | loja1@teste.com |
+| Lojista | Loja 2 | loja2@teste.com |
+| Cliente | Cliente 1 | cliente1@teste.com |
+| Cliente | Cliente 2 | cliente2@teste.com |
 
-A TechNova vende o smartphone e o notebook. A Arena Gamer vende o headset e o teclado, este sem estoque de propósito, para mostrar o bloqueio de compra. No Dashboard do administrador, o botão **Restaurar dados iniciais** volta a base de demonstração ao estado de partida.
+Produtos iniciais: a Loja 1 vende Camiseta (R$ 59,90, 15 unidades) e Mochila (R$ 129,90, 8); a Loja 2 vende Mouse (R$ 79,90, 10) e Teclado (R$ 149,90, 5). No Dashboard do administrador, o botão **Restaurar dados iniciais** volta a base de demonstração ao estado de partida.
 
 ## Regras de negócio
 
@@ -38,13 +38,13 @@ A TechNova vende o smartphone e o notebook. A Arena Gamer vende o headset e o te
 - Só pedidos **PENDENTES** podem ser concluídos (pelo lojista) ou cancelados (pelo cliente ou pelo lojista dono do pedido).
 - O preço do item fica gravado no pedido e não muda se o produto for reajustado depois.
 - Produto que já está em algum pedido não é excluído, só desativado.
-- Imagem do produto: JPG, PNG ou WebP, até 2 MB.
+- A imagem do produto é informada por URL (`https://...`) ou por caminho do próprio site (`/produtos/camiseta.png`, arquivos em `public/produtos/`); sem imagem, o sistema usa uma ilustração padrão.
 - O carrinho é individual e fica guardado no navegador, mesmo após o logout.
 
 ## Tecnologias
 
 - **Front-end:** Angular 22 (componentes standalone, signals, RxJS), TypeScript e SCSS, com rotas carregadas sob demanda e guards por perfil.
-- **Back-end:** API REST em Spring Boot (repositório `EdsonAguiar888/backend-capshopp`), com documentação Swagger.
+- **Back-end:** API REST em Java 21 e Spring Boot, com Spring Data JPA e banco H2 (repositório `EdsonAguiar888/backend-capshopp`), com documentação Swagger.
 - **Deploy do front-end:** Netlify.
 
 ## Como rodar localmente
@@ -85,7 +85,7 @@ src/app/
     ├── catalogo/         catálogo e detalhe do produto
     ├── carrinho/         carrinho e confirmação da compra
     ├── pedidos/          lista e detalhe (cliente e lojista)
-    ├── lojista/          meus produtos e formulário com upload de imagem
+    ├── lojista/          meus produtos e formulário de produto
     └── admin/            dashboard, lojas e clientes
 ```
 
@@ -106,13 +106,13 @@ npm start -- --proxy-config proxy.conf.json
 | Detalhe do produto | `GET /api/produtos/{id}` |
 | Produtos da loja | `GET /api/produtos?lojistaId=` |
 | Criar e editar produto | `POST /api/produtos` · `PUT /api/produtos/{id}` |
-| Desativar e excluir produto | `PATCH /api/produtos/{id}/desativar` · `DELETE /api/produtos/{id}` |
+| Desativar e excluir produto | `PATCH /api/produtos/{id}/desativar` · `DELETE /api/produtos/{id}` (409 se o produto tiver pedidos) |
 | Confirmar compra | `POST /api/compras` |
 | Listar e detalhar pedidos | `GET /api/pedidos?clienteId=` ou `?lojistaId=` · `GET /api/pedidos/{id}` |
 | Concluir e cancelar pedido | `PATCH /api/pedidos/{id}/concluir` · `PATCH /api/pedidos/{id}/cancelar` |
 | Dashboard, lojas e clientes | `GET /api/admin/dashboard` |
 
-Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. Erros da API são exibidos ao usuário com a mensagem devolvida pelo servidor (por exemplo, estoque insuficiente).
+Os endereços ficam em `core/http/api-urls.ts` e a conversão dos campos em `core/http/mappers.ts`. A API identifica o cliente e o lojista pelos ids enviados (`clienteId`, `lojistaId`), sem sessão nem token. Erros da API são exibidos ao usuário com a mensagem devolvida pelo servidor (por exemplo, estoque insuficiente).
 
 ## Deploy
 

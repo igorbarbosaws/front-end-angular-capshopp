@@ -6,7 +6,6 @@ import { provideRouter } from '@angular/router';
 import { AdminApi, AuthApi, PedidoApi, ProdutoApi } from './core/api/apis';
 import { APP_CONFIG } from './core/config';
 import { apiErrorInterceptor } from './core/http/api-error.interceptor';
-import { credenciaisInterceptor } from './core/http/credenciais.interceptor';
 import { HttpAdminApi } from './core/http/http-admin.api';
 import { HttpAuthApi } from './core/http/http-auth.api';
 import { HttpPedidoApi } from './core/http/http-pedido.api';
@@ -24,7 +23,7 @@ const mock = APP_CONFIG.useMock;
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withInterceptors([credenciaisInterceptor, apiErrorInterceptor])),
+    provideHttpClient(withInterceptors([apiErrorInterceptor])),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
 
     // Único ponto que escolhe entre dados simulados e back-end real (APP_CONFIG.useMock).

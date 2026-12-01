@@ -1,5 +1,5 @@
-import { Observable, from, of, throwError } from 'rxjs';
-import { ApiError, Pedido, ProdutoInput } from '../models';
+import { throwError } from 'rxjs';
+import { ApiError, Pedido } from '../models';
 import { PedidoRegistro } from './mock-database';
 
 /**
@@ -15,17 +15,3 @@ export const publico = (p: PedidoRegistro): Pedido => {
   const { estoqueReposto: _ignorado, ...pedido } = p;
   return clonar(pedido);
 };
-
-function lerArquivo(arquivo: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const leitor = new FileReader();
-    leitor.onload = () => resolve(leitor.result as string);
-    leitor.onerror = () => reject(new ApiError('Não foi possível ler a imagem.'));
-    leitor.readAsDataURL(arquivo);
-  });
-}
-
-/** Upload vira data URL no mock; no back-end real vira arquivo salvo e URL pública. */
-export function resolverImagem(dados: ProdutoInput): Observable<string | null> {
-  return dados.imagemArquivo ? from(lerArquivo(dados.imagemArquivo)) : of(dados.imagemUrl);
-}

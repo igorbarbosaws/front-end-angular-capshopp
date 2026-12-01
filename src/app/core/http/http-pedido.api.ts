@@ -8,17 +8,16 @@ import { PedidoDto } from './dto';
 import { paraPedido } from './mappers';
 
 /**
- * Pedidos no back-end Spring Boot. O Swagger devolve só um resumo nas listas
- * (sem itens nem nomes); nesse caso o detalhe de cada pedido é buscado em
- * seguida. Se o back-end passar a enviar os itens na lista, essas chamadas
- * extras deixam de acontecer sozinhas.
+ * Pedidos no back-end Spring Boot. A API devolve cada pedido com seus itens,
+ * mas só os ids de cliente e loja (sem nomes). Se uma lista vier sem itens,
+ * o detalhe do pedido é buscado em seguida.
  */
 @Injectable()
 export class HttpPedidoApi extends PedidoApi {
   private readonly http = inject(HttpClient);
 
   confirmarCompra(clienteId: number, itens: ItemCarrinho[]): Observable<Pedido[]> {
-    // clienteId vai junto porque o código do back-end o exige; o Swagger o ignora.
+    // A API identifica o cliente pelo clienteId enviado no corpo.
     return this.http
       .post<PedidoDto[]>(URLS.compras(), { clienteId, itens })
       .pipe(switchMap((lista) => this.completar(lista)));
@@ -38,7 +37,7 @@ export class HttpPedidoApi extends PedidoApi {
     return this.http.get<PedidoDto>(URLS.pedido(id)).pipe(map(paraPedido));
   }
 
-  /** O lojista é identificado pela sessão; nada vai no corpo. */
+  /** Concluir e cancelar não levam corpo: o pedido é identificado pelo id. */
   concluir(id: number): Observable<Pedido> {
     return this.http.patch<PedidoDto | null>(URLS.pedidoConcluir(id), null).pipe(switchMap((dto) => this.aposAcao(id, dto)));
   }

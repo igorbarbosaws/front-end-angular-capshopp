@@ -52,7 +52,9 @@ import { ProdutoImagemComponent } from '../../shared/shared-components';
               <td>
                 <div class="acts">
                   <a class="btn sm" [routerLink]="['/meus-produtos', p.id, 'editar']">Editar</a>
-                  <button type="button" class="btn sm" (click)="alternar(p)">{{ p.ativo ? 'Desativar' : 'Reativar' }}</button>
+                  @if (p.ativo) {
+                    <button type="button" class="btn sm" (click)="desativar(p)">Desativar</button>
+                  }
                   <button type="button" class="btn sm danger" (click)="excluir(p)">Excluir</button>
                 </div>
               </td>
@@ -85,10 +87,10 @@ export class MeusProdutosComponent implements OnInit {
     this.carregar();
   }
 
-  alternar(produto: Produto): void {
-    this.api.alterarAtivo(produto.id, !produto.ativo).subscribe({
-      next: (p) => {
-        this.toast.ok(p.ativo ? 'Produto reativado e visível no catálogo.' : 'Produto desativado e oculto do catálogo.');
+  desativar(produto: Produto): void {
+    this.api.desativar(produto.id).subscribe({
+      next: () => {
+        this.toast.ok('Produto desativado e oculto do catálogo.');
         this.carregar();
       },
       error: (e: ApiError) => this.toast.erro(e.message),
@@ -116,7 +118,7 @@ export class MeusProdutosComponent implements OnInit {
             mensagem: `${e.message} Você pode desativá-lo: ele some do catálogo e o histórico continua intacto.`,
             confirmar: 'Desativar produto',
           });
-          if (desativar) this.alternar(produto);
+          if (desativar) this.desativar(produto);
         } else {
           this.toast.erro(e.message);
         }

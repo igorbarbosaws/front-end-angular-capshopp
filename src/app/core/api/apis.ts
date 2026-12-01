@@ -23,10 +23,6 @@ import {
 export abstract class AuthApi {
   /** O perfil vem do registro no banco, nunca do e-mail enviado. */
   abstract login(email: string, senha: string): Observable<Usuario>;
-  /** Encerra a sessão no back-end (cookie de sessão). */
-  abstract logout(): Observable<void>;
-  /** Conta da sessão atual; 401 quando a sessão expirou. */
-  abstract sessaoAtual(): Observable<Usuario>;
 }
 
 export abstract class ProdutoApi {
@@ -37,7 +33,8 @@ export abstract class ProdutoApi {
   abstract listarDaLoja(lojaId: number): Observable<Produto[]>;
   abstract criar(lojaId: number, dados: ProdutoInput): Observable<Produto>;
   abstract atualizar(id: number, dados: ProdutoInput): Observable<Produto>;
-  abstract alterarAtivo(id: number, ativo: boolean): Observable<Produto>;
+  /** Desativa o produto: ele some do catálogo e continua nos pedidos antigos. */
+  abstract desativar(id: number): Observable<Produto>;
   /** Produto ligado a pedidos não é excluído: o back-end responde 409. */
   abstract excluir(id: number): Observable<void>;
 }
